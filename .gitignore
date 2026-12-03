@@ -21,3 +21,6 @@ docs/recon/raw/
 Thumbs.db
 
 dist/
+
+# 个人自用调试 Mod（不发布）
+mods/ps-devtools/
