@@ -1,8 +1,8 @@
 wwt_ghost_title,Ghost Water
-wwt_ghost_desc,Mysterious water collected from abandoned pipes. Extremely pure, with an eerie aftertaste. Upgrades the tap so daily water quality reaches 96%-98% (ghost water grade). Requires the vanilla Rustwater Tap first.
+wwt_ghost_desc,Wilde connects your water pipes to the abandoned pipe network, letting you draw Ghost Water without limit. Water purity changes every day.
 wwt_basic_title,Basic Water
-wwt_basic_desc,Upgrades the tap so daily water quality reaches 98%-99% (base water grade). Requires Ghost Water.
+wwt_basic_desc,Wilde connects your water pipes to the clean water mains, letting you draw Basic Water without limit. Water purity changes every day.
 wwt_high_title,High-Quality Water
-wwt_high_desc,Further upgrades the tap so daily water quality reaches 99%-99.9% (high-quality grade). Requires Basic Water.
+wwt_high_desc,Wilde connects your water pipes to a high-quality water source, letting you draw High-Quality Water without limit. Water purity changes every day.
 wwt_pure_title,Pure Water
-wwt_pure_desc,Top-tier tap upgrade: daily water quality reaches 99.9%+ (pure water grade). Requires High-Quality Water.
+wwt_pure_desc,Wilde connects your water pipes to a refined water source, letting you draw Pure Water without limit. Water purity changes every day.
