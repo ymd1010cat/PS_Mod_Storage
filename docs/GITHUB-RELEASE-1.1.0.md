@@ -35,10 +35,10 @@
 ## 构建信息
 
 - DLL：`MachineRealtime.dll`（70,656 B）
-- 源码：<https://github.com/ymd1010cat/PS-MachineRealtime>
-- 完整变更：<https://github.com/ymd1010cat/PS-MachineRealtime/blob/main/CHANGELOG.md>
+- 源码：<https://github.com/ymd1010cat/PS_Mod_Storage>
+- 完整变更：<https://github.com/ymd1010cat/PS_Mod_Storage/blob/main/CHANGELOG.md>
 
 ## AI 披露
 
 本项目由人类开发者主导，深度使用 AI（dsh）辅助架构设计与代码生成，详见
-[`AI_USAGE.md`](https://github.com/ymd1010cat/PS-MachineRealtime/blob/main/AI_USAGE.md)。
+[`AI_USAGE.md`](https://github.com/ymd1010cat/PS_Mod_Storage/blob/main/AI_USAGE.md)。

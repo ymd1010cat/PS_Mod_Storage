@@ -2,7 +2,7 @@
 
 ## 声明
 
-本项目（PS-MachineRealtime）在开发过程中**深度使用了 AI 辅助开发**，所使用的 AI 助手为 **dsh（DeepSeek Harness）**。
+本项目（PS_Mod_Storage）在开发过程中**深度使用了 AI 辅助开发**，所使用的 AI 助手为 **dsh（DeepSeek Harness）**。
 
 我们认为有必要向使用者明确披露这一点：本项目的架构、代码与文档，是在"人类开发者定方向、AI 负责大量实现"的协作模式下完成的。
 

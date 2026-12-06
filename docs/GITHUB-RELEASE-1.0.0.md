@@ -41,15 +41,15 @@
 
 ## 变更
 
-- 首个正式版本，详见 [`CHANGELOG.md`](https://github.com/ymd1010cat/PS-MachineRealtime/blob/main/CHANGELOG.md)。
+- 首个正式版本，详见 [`CHANGELOG.md`](https://github.com/ymd1010cat/PS_Mod_Storage/blob/main/CHANGELOG.md)。
 
 ## 构建信息
 
 - 目标框架：`netstandard2.1`
 - DLL：`MachineRealtime.dll`（65,536 B，SHA256 `A0DD48244BF3648F5CE5AD51C089BE23FBA3D8747D9D5F6A8DEDFF3AAC3EE4F9`）
-- 源码与构建说明：<https://github.com/ymd1010cat/PS-MachineRealtime>
+- 源码与构建说明：<https://github.com/ymd1010cat/PS_Mod_Storage>
 
 ## 致谢 / AI 披露
 
 本项目由人类开发者主导，深度使用 AI（dsh）辅助架构设计与代码生成，详见
-[`AI_USAGE.md`](https://github.com/ymd1010cat/PS-MachineRealtime/blob/main/AI_USAGE.md)。
+[`AI_USAGE.md`](https://github.com/ymd1010cat/PS_Mod_Storage/blob/main/AI_USAGE.md)。
