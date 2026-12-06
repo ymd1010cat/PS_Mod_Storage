@@ -14,9 +14,6 @@
 | [`mods/commissary-mixed-pay/`](mods/commissary-mixed-pay/) | 食堂混合支付（Commissary Mixed Pay）：让 Commissary 支持现金/信用点混合结算，含交易记录、通知与本地化；工坊资料见 [`docs/workshop-commissary/`](docs/workshop-commissary/)。该目录自带 `README.md` 与 `CHANGELOG.md`。 |
 | [`mods/ps-devtools/`](mods/ps-devtools/) | 自用开发调试命令桥：文件命令（`return_to_store` / `skip_night` / `status`）+ F7 强制回店 + F9 调试按钮；不对外发布。该目录自带 `README.md`。 |
 
-> 说明：`machine-realtime` 已随本仓库版本控制；`wilde-water-taps`、`commissary-mixed-pay`、`ps-devtools`
-> 目前是**本地独立工程**（在 `.gitignore` 中隔离，尚未提交到本仓库），确认发布计划后再决定是否纳入。
-
 ## 约定
 
 - **新增项目**：在 `mods/` 下建立与项目同名的目录（`mods/<mod_id>/`），把项目文件整体放进去；

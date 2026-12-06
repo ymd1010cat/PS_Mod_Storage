@@ -1,0 +1,6 @@
+mixed_pay_enabled,启用混合支付
+mixed_pay_enabled_tip,关闭后完全回到原版：配给站只扣票券，信用点不参与。
+debounce_ms,混合支付防抖（毫秒）
+debounce_ms_tip,同一商品在此时间内的重复混合支付点击会被忽略，防止连点重复扣信用点。0 = 关闭。只影响混合支付，用票券直接购买完全不受影响。
+cmp_insufficient,票券与信用点不足：价格 {0}，票券 {1}，信用点 {2}
+cmp_cash_balance,信用点：{0}

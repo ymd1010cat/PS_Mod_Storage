@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>ps_devtools</ID>
+  <Name>PS DevTools | 开发调试命令</Name>
+  <Author>ymd1010cat</Author>
+  <ModVersion>0.1.0</ModVersion>
+  <Description>自用调试工具：把内部命令暴露给外部（文件命令桥 + F7 热键 + F9 调试按钮），例如强制返回店铺、跳过夜晚。仅供开发/测试，不对外发布。</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies>
+    <Assembly>PSDevTools.dll</Assembly>
+  </Assemblies>
+  <Capabilities>
+    <Capability>files</Capability>
+  </Capabilities>
+</Manifest>

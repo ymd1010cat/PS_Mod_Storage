@@ -1,0 +1,6 @@
+mixed_pay_enabled,Enable mixed payment
+mixed_pay_enabled_tip,"When off, fully vanilla: the commissary only spends tokens; Credits are never used there."
+debounce_ms,Mixed-payment debounce (ms)
+debounce_ms_tip,"Repeated mixed-payment clicks on the same item within this window are ignored, to prevent double-spending Credits from a single double-click. 0 = off. Only affects mixed payment; token-only purchases are untouched."
+cmp_insufficient,"Not enough tokens or Credits (price {0}, tokens {1}, Credits {2})."
+cmp_cash_balance,Credits: {0}

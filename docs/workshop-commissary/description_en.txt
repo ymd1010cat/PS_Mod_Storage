@@ -1,0 +1,36 @@
+Commissary Mixed Pay
+
+Buying at the commissary spends your commissary tokens first. If the tokens are not enough,
+the difference is paid with Credits at a 1:1 rate. If the two together are still not enough,
+the purchase is blocked and a 'not enough tokens or Credits' notice is shown.
+
+UI: a read-only Credits balance is shown next to the '已兑换配给站票券' counter in the commissary panel,
+so you can see whether a purchase is affordable before clicking.
+
+How a purchase is charged:
+- Enough tokens: fully vanilla, tokens only, Credits untouched
+- Not enough tokens, but tokens + Credits >= price: all tokens are spent and the difference comes from Credits
+  (example: price 25, tokens 10 -> tokens 0, Credits -15)
+- Not enough of either: nothing is bought and nothing is charged; a notice appears in the top-right corner
+
+What it deliberately does not touch:
+- No stock cap changes, no daily restock changes, no event restock changes: stock amounts and restock timing stay exactly vanilla
+- No price changes
+- The 'stock -1' of each purchase is still performed by the original purchase code
+
+Settings (Mods panel -> this mod -> gear icon):
+- Enable mixed payment (default on): turn it off to go fully vanilla, tokens only
+- Mixed-payment debounce (default 100 ms): prevents a double click from charging Credits twice; 0 = off.
+  Only affects mixed payment; token-only purchases are untouched
+
+Install:
+- Subscribe and the game loads it automatically; or unpack manually into <game dir>\Mods\commissary_mixed_pay\
+- The first enable needs one 'review and enable' click in the Mods panel, then restart the game
+
+Compatibility:
+- Game version 0.46D (Mono)
+- Patches only the two commissary purchase entry points (the can-buy check and the purchase itself)
+- No changes to vanilla price text or existing UI elements; only one read-only label next to the token counter
+- Coexists with UI / price-display mods without changing their output
+
+Author: ymd1010cat

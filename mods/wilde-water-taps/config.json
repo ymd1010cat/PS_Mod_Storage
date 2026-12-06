@@ -1,0 +1,7 @@
+{
+  "enable_premium_water": false,
+  "ghost_cost": 400,
+  "basic_cost": 600,
+  "high_cost": 1500,
+  "pure_cost": 4000
+}

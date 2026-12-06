@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>commissary_mixed_pay</ID>
+  <Name>配给站混合支付 | Commissary Mixed Pay</Name>
+  <Author>ymd1010cat</Author>
+  <ModVersion>1.1.0</ModVersion>
+  <Description>配给站购买支持混合支付：优先扣配给站信用点，不足部分按 1:1 用现金补齐；两者之和仍不足则拦截并提示。绝不修改原版库存上限、每日补货与事件补货，不改价格、不改存档结构。</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies>
+    <Assembly>CommissaryMixedPay.dll</Assembly>
+  </Assemblies>
+  <Capabilities />
+</Manifest>

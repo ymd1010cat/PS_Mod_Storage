@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>wilde_water_taps</ID>
+  <Name>王尔德水龙头升级树 | Wilde Water Taps</Name>
+  <Author>ymd1010cat</Author>
+  <ModVersion>0.1.0</ModVersion>
+  <Description>在王尔德的网络升级中加入水龙头升级链：铁锈水（原版）→ 基础水（常规 tab）→ 优质水 / 纯水（高级 tab，默认关闭）。通过 ModHelper.AddNetworkUpgrade 注入；每日水龙头水质由 Harmony Postfix 改写 StoreStation.StartDay 实现，其余结算完全走原版逻辑。</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies>
+    <Assembly>WildeWaterTaps.dll</Assembly>
+  </Assemblies>
+  <Capabilities />
+</Manifest>
