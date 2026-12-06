@@ -23,6 +23,7 @@ namespace WildeWaterTaps
         private Harmony _harmony;
         private bool _subscribed;
         private bool _configLoaded;
+        private bool _registered;
 
         public void Init(ModManifest manifest)
         {
@@ -67,8 +68,35 @@ namespace WildeWaterTaps
         private void OnGameLoaded()
         {
             Log.Log(ModInfo.LogPrefix + "OnGameLoadedNormal -> register upgrades");
-            EnsureConfigLoaded();
-            RegisterUpgrades();
+            EnsureRegistered();
+        }
+
+        /// <summary>
+        /// 幂等注册：OnEnable 时 ModHelper 未就绪（Unknown mod / NullReference），
+        /// 因此由 OnGameLoadedNormal、打开王尔德界面、每日 StartDay 三个时机兜底重试。
+        /// </summary>
+        internal void EnsureRegistered()
+        {
+            if (_registered) return;
+            try
+            {
+                EnsureConfigLoaded();
+                if (!_configLoaded) return;
+                int ok = RegisterUpgrades();
+                if (ok > 0)
+                {
+                    _registered = true;
+                    Log.Log(ModInfo.LogPrefix + "upgrades registered (" + ok + " entries)");
+                }
+                else
+                {
+                    Log.Warning(ModInfo.LogPrefix + "registration deferred: ModHelper not ready yet");
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warning(ModInfo.LogPrefix + "EnsureRegistered failed: " + e.Message);
+            }
         }
 
         private void EnsureConfigLoaded()
@@ -102,47 +130,49 @@ namespace WildeWaterTaps
             }
         }
 
-        private void RegisterUpgrades()
+        private int RegisterUpgrades()
         {
+            int ok = 0;
             // 幽灵水：恒注册，放在常规 tab，作为铁锈水 → 基础水 的过渡。
-            Register(
+            if (Register(
                 ModInfo.GhostId,
                 Config.GhostCost,
                 ModInfo.GhostTitleKey,
                 ModInfo.GhostDescKey,
                 new[] { ModInfo.VanillaRustWaterId },
-                "");
+                "")) ok++;
 
             // 基础水：恒注册，放在常规 tab，前置改为幽灵水。
-            Register(
+            if (Register(
                 ModInfo.BasicId,
                 Config.BasicCost,
                 ModInfo.BasicTitleKey,
                 ModInfo.BasicDescKey,
                 new[] { ModInfo.GhostId },
-                "");
+                "")) ok++;
 
-            if (!Config.EnablePremiumWater) return;
+            if (!Config.EnablePremiumWater) return ok;
 
             // 优质水 / 纯水：Advanced tab（购买店铺后才会出现），受 config.json 控制，默认关闭。
-            Register(
+            if (Register(
                 ModInfo.HighId,
                 Config.HighCost,
                 ModInfo.HighTitleKey,
                 ModInfo.HighDescKey,
                 new[] { ModInfo.BasicId },
-                "Advanced");
+                "Advanced")) ok++;
 
-            Register(
+            if (Register(
                 ModInfo.PureId,
                 Config.PureCost,
                 ModInfo.PureTitleKey,
                 ModInfo.PureDescKey,
                 new[] { ModInfo.HighId },
-                "Advanced");
+                "Advanced")) ok++;
+            return ok;
         }
 
-        private void Register(string id, int cost, string titleKey, string descKey, string[] prerequisites, string tab)
+        private bool Register(string id, int cost, string titleKey, string descKey, string[] prerequisites, string tab)
         {
             try
             {
@@ -163,10 +193,12 @@ namespace WildeWaterTaps
                     false);
                 Log.Log(ModInfo.LogPrefix + "registered upgrade " + id
                         + " cost=" + cost + " tab=\"" + tab + "\"");
+                return true;
             }
             catch (Exception e)
             {
                 Log.Warning(ModInfo.LogPrefix + "register upgrade failed " + id + ": " + e.Message);
+                return false;
             }
         }
 
