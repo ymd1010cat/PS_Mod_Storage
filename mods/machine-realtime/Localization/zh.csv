@@ -47,3 +47,5 @@ rt_opt_pausekey,暂停快捷键
 rt_opt_pausekey_tip,暂停/恢复实时推进的按键；若与其它 Mod 冲突可改这里。None = 不用快捷键。
 rt_opt_speedkeys,调速按键方案
 rt_opt_speedkeys_tip,MinusEquals = - 和 = 调整一圈秒数；Brackets = [ 和 ]；None = 关闭调速快捷键。
+rt_opt_diffscale,周期时间随难度增高
+rt_opt_diffscale_tip,开启后：前两个难度（漫天要价/加价销售）不变，更高难度周期更长（hard x1.25，challenge x1.5）。

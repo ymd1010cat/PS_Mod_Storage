@@ -30,13 +30,13 @@ namespace MachineRealtime
             catch (Exception) { return 1f; }
         }
 
-        /// <summary>把"基准一圈秒数"换算成该机器实际一圈秒数（效率越高越短）。</summary>
+        /// <summary>把"基准一圈秒数"换算成该机器实际一圈秒数（效率越高越短；难度越高越长）。</summary>
         public static float EffectiveSeconds(GameItem item, float baseSeconds)
         {
             if (baseSeconds <= 0.1f) baseSeconds = 60f;
             float mult = Multiplier(item);
             if (mult <= 0.01f) mult = 1f;
-            float seconds = baseSeconds / mult;
+            float seconds = baseSeconds * DifficultyScale.Multiplier() / mult;
             if (seconds < 1f) seconds = 1f;
             if (seconds > 3600f) seconds = 3600f;
             return seconds;

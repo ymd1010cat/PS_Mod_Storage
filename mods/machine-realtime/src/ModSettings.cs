@@ -13,6 +13,7 @@ namespace MachineRealtime
         public ConfigEntry<int> SecondsPerCycle;
         public ConfigEntry<bool> EngineEnabled;
         public ConfigEntry<bool> TestModeDisableCustomers;
+        public ConfigEntry<bool> DifficultyScaling;
         public ConfigEntry<bool> MachinePauseButton;
 
         private bool _applied;
@@ -43,6 +44,9 @@ namespace MachineRealtime
                 s.TestModeDisableCustomers = cfg.Define("test_disable_customers", false, ModInfo.DisplayName,
                     () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_test_customers", new object[0]),
                     () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_test_customers_tip", new object[0]), false);
+                s.DifficultyScaling = cfg.Define("difficulty_scaling", true, ModInfo.DisplayName,
+                    () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_diffscale", new object[0]),
+                    () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_diffscale_tip", new object[0]), false);
                 s.MachinePauseButton = cfg.Define("machine_pause_button", true, ModInfo.DisplayName,
                     () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_pausebutton", new object[0]),
                     () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_pausebutton_tip", new object[0]), false);
@@ -83,6 +87,12 @@ namespace MachineRealtime
         public bool GetMachinePauseButton()
         {
             try { return MachinePauseButton == null || MachinePauseButton.Value; } catch { return true; }
+        }
+
+        /// <summary>周期时间是否随难度增高（前两个难度始终不变）。</summary>
+        public bool GetDifficultyScaling()
+        {
+            try { return DifficultyScaling == null || DifficultyScaling.Value; } catch { return true; }
         }
 
         public int GetSecondsPerCycle()

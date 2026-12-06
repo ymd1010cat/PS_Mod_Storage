@@ -47,3 +47,5 @@ rt_opt_pausekey,Pause hotkey
 rt_opt_pausekey_tip,Key to pause/resume real-time processing; change if it conflicts with other mods. None = unused.
 rt_opt_speedkeys,Speed hotkey scheme
 rt_opt_speedkeys_tip,MinusEquals = - and = adjust seconds per cycle; Brackets = [ and ]; None = disabled.
+rt_opt_diffscale,Scale cycle time with difficulty
+rt_opt_diffscale_tip,When on: the first two difficulties are unchanged; higher difficulties take longer per cycle (hard x1.25, challenge x1.5).
