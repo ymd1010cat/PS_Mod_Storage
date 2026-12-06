@@ -7,7 +7,8 @@ namespace WildeWaterTaps
 {
     /// <summary>
     /// IMod 入口：
-    ///   1) 读取 config.json（优质水/纯水开关与价格）；
+    ///   1) 等游戏加载完成后再读取 config.json 并注册升级（OnEnable 时 ModLoader 还没把本 Mod
+    ///      注册进 ModHelper，直接调 ModHelper.* 会报 "Unknown mod 'wilde_water_taps'" / NullReference）；
     ///   2) 用 ModHelper.AddNetworkUpgrade 注册 基础水（常规 tab）与可选的 优质水/纯水（Advanced tab）；
     ///   3) Harmony Postfix 拦截 StoreStation.StartDay，按已解锁最高等级改写当天水质。
     /// </summary>
@@ -20,6 +21,8 @@ namespace WildeWaterTaps
         internal ModConfigFile Config { get; private set; }
 
         private Harmony _harmony;
+        private bool _subscribed;
+        private bool _configLoaded;
 
         public void Init(ModManifest manifest)
         {
@@ -33,21 +36,56 @@ namespace WildeWaterTaps
         public void OnEnable()
         {
             Log.Log(ModInfo.LogPrefix + "OnEnable");
-            Config = ModConfigFile.Load(Log);
 
-            RegisterUpgrades();
+            // ModHelper / ModHook 在 OnEnable 阶段才可用；注册与配置读取推迟到游戏加载完成。
+            if (!_subscribed)
+            {
+                try
+                {
+                    ModHook.OnGameLoadedNormal += OnGameLoaded;
+                    _subscribed = true;
+                }
+                catch (Exception e)
+                {
+                    Log.Warning(ModInfo.LogPrefix + "subscribe OnGameLoadedNormal failed: " + e.Message);
+                }
+            }
+
             InstallPatch();
 
-            Log.Log(ModInfo.LogPrefix + "premium water enabled=" + Config.EnablePremiumWater
-                    + " costs(ghost/basic/high/pure)=" + Config.GhostCost + "/" + Config.BasicCost
-                    + "/" + Config.HighCost + "/" + Config.PureCost);
         }
 
         public void OnDisable()
         {
             Log.Log(ModInfo.LogPrefix + "OnDisable");
+            try { if (_subscribed) ModHook.OnGameLoadedNormal -= OnGameLoaded; } catch (Exception) { }
+            _subscribed = false;
             try { _harmony?.UnpatchAll(ModInfo.Id); } catch (Exception) { }
             _harmony = null;
+        }
+
+        private void OnGameLoaded()
+        {
+            Log.Log(ModInfo.LogPrefix + "OnGameLoadedNormal -> register upgrades");
+            EnsureConfigLoaded();
+            RegisterUpgrades();
+        }
+
+        private void EnsureConfigLoaded()
+        {
+            if (_configLoaded) return;
+            try
+            {
+                Config = ModConfigFile.Load(Log);
+                _configLoaded = true;
+                Log.Log(ModInfo.LogPrefix + "config loaded: premium=" + Config.EnablePremiumWater
+                        + " costs(ghost/basic/high/pure)=" + Config.GhostCost + "/" + Config.BasicCost
+                        + "/" + Config.HighCost + "/" + Config.PureCost);
+            }
+            catch (Exception e)
+            {
+                Log.Warning(ModInfo.LogPrefix + "config load failed: " + e.Message);
+            }
         }
 
         private void InstallPatch()
@@ -75,7 +113,7 @@ namespace WildeWaterTaps
                 new[] { ModInfo.VanillaRustWaterId },
                 "");
 
-            // 基础水：恒注册，放在常规 tab（tab = ""），前置改为幽灵水。
+            // 基础水：恒注册，放在常规 tab，前置改为幽灵水。
             Register(
                 ModInfo.BasicId,
                 Config.BasicCost,
@@ -135,7 +173,6 @@ namespace WildeWaterTaps
         private void OnUpgradeUnlocked(string id)
         {
             Log.Log(ModInfo.LogPrefix + "upgrade unlocked: " + id);
-            // 解锁当天立即生效：按新的最高等级刷新今天的水质。
             WaterQuality.ApplyForCurrentDay();
         }
 
