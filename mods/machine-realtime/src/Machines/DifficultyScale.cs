@@ -9,7 +9,7 @@ namespace MachineRealtime
     /// </summary>
     internal static class DifficultyScale
     {
-        /// <summary>周期时间倍率：前两个难度 1x；hard 1.25x；challenge 1.5x（更高/模组难度按 order 递增）。</summary>
+        /// <summary>周期时间倍率：cozy ×0.75（更快）、normal ×1（不变）、hard ×1.25、challenge ×1.5。</summary>
         public static float Multiplier()
         {
             try
@@ -21,7 +21,8 @@ namespace MachineRealtime
                 if (current == null) return 1f;
 
                 int order = current.order;
-                if (order <= 1) return 1f;          // 漫天要价 / 加价销售：保持不变
+                if (order <= 0) return 0.75f;        // 漫天要价（cozy）：周期更短，更休闲
+                if (order == 1) return 1f;          // 加价销售（normal）：保持不变
                 if (order == 2) return 1.25f;       // hard
                 return 1.5f;                        // challenge 及更高（含模组难度）
             }
