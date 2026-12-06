@@ -226,6 +226,26 @@ namespace MachineRealtime
             catch (Exception) { return false; }
         }
 
+        /// <summary>机器里"非易变"子物品数量（电池/转换器/代理等不算原料）。用于空料判定。</summary>
+        public static int MaterialChildCount(GameItem item)
+        {
+            try
+            {
+                List<GameItem> children = item.FindAllChildItems();
+                if (children == null) return 0;
+                int count = 0;
+                for (int i = 0; i < children.Count; i++)
+                {
+                    GameItem c = children[i];
+                    if (c == null) continue;
+                    if (IsVolatileChild(item, c)) continue;
+                    count++;
+                }
+                return count;
+            }
+            catch (Exception) { return 0; }
+        }
+
         private static void AppendTags(StringBuilder sb, GameItem item)
         {
             try

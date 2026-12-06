@@ -26,6 +26,9 @@ namespace MachineRealtime
         private readonly Dictionary<GameItem, float> _autoProbeTime = new Dictionary<GameItem, float>();
         private readonly Dictionary<GameItem, string> _autoProbeSig = new Dictionary<GameItem, string>();
         private readonly HashSet<GameItem> _autoProbed = new HashSet<GameItem>();
+        // 自动机器"空料"计时：槽内没有任何非易变子物品并持续 2 秒 → 显示等待原料。
+        // 解决第三方机器（multi_desequencer 等）每秒刷新自身标签、签名一直"变化"导致无料也显示运行中的问题。
+        private readonly Dictionary<GameItem, float> _autoEmptySince = new Dictionary<GameItem, float>();
         // 自动机器的"等待原料"显示状态（由探针/周期结果决定；与 WorkDetector 内部状态解耦，避免读档重置丢失）
         private readonly Dictionary<GameItem, bool> _autoIdle = new Dictionary<GameItem, bool>();
         private float _refreshTimer;
@@ -108,6 +111,7 @@ namespace MachineRealtime
             _autoProbeSig.Clear();
             _autoProbed.Clear();
             _autoIdle.Clear();
+            _autoEmptySince.Clear();
             _persistTimer = 2f;
             try { WorkDetector.ResetAll(); } catch (Exception) { }
         }
@@ -202,6 +206,7 @@ namespace MachineRealtime
             PruneDict(_autoProbeTime, alive);
             PruneDict(_autoProbeSig, alive);
             PruneDict(_autoIdle, alive);
+            PruneDict(_autoEmptySince, alive);
             if (_autoProbed.Count > alive.Count + 4)
             {
                 var dead = new List<GameItem>();
@@ -328,6 +333,36 @@ namespace MachineRealtime
                 // 这样放料后下一个周期能检测到状态变化并自动恢复；UI 用 MR_IDLE 显示"等待原料"。
                 bool idle;
                 if (!_autoIdle.TryGetValue(item, out idle)) idle = WorkDetector.IsIdle(item);
+
+                // 空料快速判定：槽内没有任何非易变子物品并持续 2 秒 → 直接显示等待原料。
+                // 第三方机器（如 multi_desequencer）会每秒刷新自身标签，签名检测可能一直"有变化"，
+                // 但空槽 2 秒基本可以确定没有料在加工。
+                int materialCount = WorkDetector.MaterialChildCount(item);
+                if (materialCount == 0)
+                {
+                    float emptySince;
+                    if (!_autoEmptySince.TryGetValue(item, out emptySince))
+                    {
+                        _autoEmptySince[item] = Time.unscaledTime;
+                    }
+                    else if (Time.unscaledTime - emptySince >= 2f)
+                    {
+                        if (!_autoIdle.ContainsKey(item) || !_autoIdle[item])
+                        {
+                            _log?.Log(ModInfo.LogPrefix + "auto empty: " + SafeId(item) + " (no material in slots)");
+                        }
+                        idle = true;
+                        WorkDetector.SetIdle(item, true);
+                        _autoIdle[item] = true;
+                        _acc[item] = 0f;
+                        MachineState.WriteAcc(item, 0f);
+                    }
+                }
+                else
+                {
+                    _autoEmptySince.Remove(item);
+                }
+
                 if (WorkDetector.IsIdle(item)) idle = true;
                 MachineState.SetIdle(item, idle);
             }
