@@ -29,7 +29,7 @@ namespace MachineRealtime
                 if (item == null) continue;
                 try
                 {
-                    if (!item.IsTag(Tags.Machinery)) continue;
+                    if (!RuleSet.IsMachineLike(item)) continue;
                     // 关键：ResolveFor 会在"无显式规则"时按批量兼容策略自动生成规则
                     // （带 machinery 标签 + 至少一段夜间周期回调，且不在排除名单）。
                     MachineRule rule = rules.ResolveFor(item);
@@ -66,7 +66,7 @@ namespace MachineRealtime
                 if (item == null) continue;
                 try
                 {
-                    if (!item.IsTag(Tags.Machinery)) continue;
+                    if (!RuleSet.IsMachineLike(item)) continue;
                     if (!RuleSet.HasCycleHandler(item)) continue;
                     string id = item.identifier ?? "?";
                     if (rules != null && rules.ResolveFor(item) != null) continue;

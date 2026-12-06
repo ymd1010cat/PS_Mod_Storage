@@ -67,7 +67,7 @@ namespace MachineRealtime
                     for (int i = 0; i < parents.Count; i++)
                     {
                         GameItem it = parents[i];
-                        if (it != null && it.IsTag(Tags.Machinery)) { machine = it; break; }
+                        if (it != null && RuleSet.IsMachineLike(it)) { machine = it; break; }
                     }
                 }
             }

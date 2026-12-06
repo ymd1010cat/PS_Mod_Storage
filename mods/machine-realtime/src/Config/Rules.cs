@@ -242,6 +242,16 @@ namespace MachineRealtime
             return null;
         }
 
+        /// <summary>机器类物品判定：原版多数机器带 "machinery" 标签，但像"充能器(recharger)"只有
+        /// "MACHINE" 物品类型标签。两者任一满足即视为机器，保证批量兼容能覆盖充能器。</summary>
+        public static bool IsMachineLike(GameItem item)
+        {
+            if (item == null) return false;
+            try { if (item.IsTag(Tags.Machinery)) return true; } catch (Exception) { }
+            try { if (item.IsGameItemType("MACHINE")) return true; } catch (Exception) { }
+            return false;
+        }
+
         /// <summary>批量兼容：机器带 machinery 标签且有任意一段夜间周期回调，即视为"有工作方式"。</summary>
         public static bool HasCycleHandler(GameItem item)
         {

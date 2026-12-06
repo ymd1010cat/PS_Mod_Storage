@@ -17,6 +17,7 @@
     { "id": "moisture_farm", "enabled": true, "secondsPerCycle": 0, "speed": 0 },
     { "id": "water_purifier", "enabled": true, "secondsPerCycle": 0, "speed": 0 },
     { "id": "furnace", "enabled": true, "secondsPerCycle": 0, "speed": 0 },
+    { "id": "recharger", "enabled": true, "secondsPerCycle": 0, "speed": 0 },
     { "id": "vending_machine", "enabled": false, "secondsPerCycle": 0, "speed": 0 }
   ]
 }

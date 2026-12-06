@@ -56,7 +56,7 @@ namespace MachineRealtime
             if (builder == null || item == null) return;
             if (_rules == null) return;
             if (!_rules.EnsureLoaded()) return;
-            if (!item.IsTag(Tags.Machinery)) return;
+            if (!RuleSet.IsMachineLike(item)) return;
 
             MachineRule rule = _rules.ResolveFor(item);
             if (rule == null || !rule.enabled) return;
