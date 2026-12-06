@@ -26,8 +26,6 @@ namespace MachineRealtime
         private readonly Dictionary<GameItem, float> _autoProbeTime = new Dictionary<GameItem, float>();
         private readonly Dictionary<GameItem, string> _autoProbeSig = new Dictionary<GameItem, string>();
         private readonly HashSet<GameItem> _autoProbed = new HashSet<GameItem>();
-        // 每台机器的"暂停实时"状态（来自机器窗口按钮）
-        private readonly HashSet<GameItem> _machinePaused = new HashSet<GameItem>();
         // 自动机器的"等待原料"显示状态（由探针/周期结果决定；与 WorkDetector 内部状态解耦，避免读档重置丢失）
         private readonly Dictionary<GameItem, bool> _autoIdle = new Dictionary<GameItem, bool>();
         private float _refreshTimer;
@@ -40,13 +38,10 @@ namespace MachineRealtime
         public long CyclesInvoked;
         public long FramesTicked;
 
-        /// <summary>玩家用快捷键（空格）手动暂停实时推进；全局生效，不写入存档。</summary>
-        public static bool ManualPause;
-
         /// <summary>当前引擎实例（Tooltip 读取"实时累积值"用，避免 2 秒落盘造成的进度跳变）。</summary>
         public static RealtimeEngine Current;
 
-        /// <summary>玩家设置引用（热键调速用）。</summary>
+        /// <summary>玩家设置引用。</summary>
         public ModSettings Settings;
 
         public RealtimeEngine(RuleSet rules, NightCycleGuard guard, ModLog log)
@@ -69,18 +64,16 @@ namespace MachineRealtime
             catch (Exception) { return 0f; }
         }
 
-        /// <summary>某台机器是否被玩家在机器窗口里单独暂停。</summary>
+        /// <summary>某台机器是否被玩家在该机器窗口里单独暂停（状态存在机器标签里，随存档保存）。</summary>
         public bool IsMachinePaused(GameItem item)
         {
-            try { return item != null && _machinePaused.Contains(item); }
-            catch (Exception) { return false; }
+            return MachineState.IsManualPaused(item);
         }
 
         public void SetMachinePaused(GameItem item, bool paused)
         {
             if (item == null) return;
-            if (paused) _machinePaused.Add(item);
-            else _machinePaused.Remove(item);
+            MachineState.SetManualPaused(item, paused);
             _log?.Log(ModInfo.LogPrefix + "machine pause = " + paused + " : " + SafeId(item));
         }
 
@@ -100,58 +93,7 @@ namespace MachineRealtime
             if (Time.frameCount == _lastFrame) return;
             _lastFrame = Time.frameCount;
             FramesTicked++;
-            try { HandleHotkeys(); } catch (Exception) { }
             Tick(dt);
-        }
-
-        /// <summary>快捷键（键位可在 ModConfig 配置）：暂停/恢复 + 调整一圈秒数。打字或拖动物品时忽略。</summary>
-        private void HandleHotkeys()
-        {
-            if (Settings == null || !Enabled) return;
-            if (!Settings.GetHotkeysEnabled()) return;
-
-            if (StoreUIManager.Instance != null && StoreUIManager.Instance.IsTyping()) return;
-            if (UIDragHandler.isDraggingAnyUI) return;
-            if (ItemMouseDragHandler.current != null && ItemMouseDragHandler.current.IsDraggingItem) return;
-
-            KeyCode pauseKey = Settings.GetPauseKey();
-            if (pauseKey != KeyCode.None && Input.GetKeyDown(pauseKey))
-            {
-                ManualPause = !ManualPause;
-                _log?.Log(ModInfo.LogPrefix + "manual pause = " + ManualPause
-                          + (ManualPause ? " (realtime processing paused)" : " (realtime processing resumed)"));
-            }
-
-            string scheme = Settings.GetSpeedKeys();
-            if (scheme == "None") return;
-            if (scheme == "Brackets")
-            {
-                if (Input.GetKeyDown(KeyCode.LeftBracket)) AdjustSeconds(-30);
-                else if (Input.GetKeyDown(KeyCode.RightBracket)) AdjustSeconds(+30);
-                return;
-            }
-
-            if (Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus))
-            {
-                AdjustSeconds(-30);
-            }
-            else if (Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus))
-            {
-                AdjustSeconds(+30);
-            }
-        }
-
-        private void AdjustSeconds(int delta)
-        {
-            int current = Settings.GetSecondsPerCycle();
-            int next = current + delta;
-            if (next < 5) next = 5;
-            if (next > 900) next = 900;
-            if (next == current) return;
-            Settings.SetSecondsPerCycle(next);
-            _rules.SecondsOverride = next;
-            _rules.DefaultSeconds = next;
-            _log?.Log(ModInfo.LogPrefix + "seconds per cycle -> " + next + "s (hotkey)");
         }
 
         /// <summary>读档/换局时清空内存累积（标签里的值会重新读）。</summary>
@@ -166,7 +108,6 @@ namespace MachineRealtime
             _autoProbeSig.Clear();
             _autoProbed.Clear();
             _autoIdle.Clear();
-            _machinePaused.Clear();
             _persistTimer = 2f;
             try { WorkDetector.ResetAll(); } catch (Exception) { }
         }
@@ -261,7 +202,6 @@ namespace MachineRealtime
             PruneDict(_autoProbeTime, alive);
             PruneDict(_autoProbeSig, alive);
             PruneDict(_autoIdle, alive);
-            _machinePaused.RemoveWhere(delegate(GameItem key) { return key == null || !alive.Contains(key); });
             if (_autoProbed.Count > alive.Count + 4)
             {
                 var dead = new List<GameItem>();
@@ -303,12 +243,7 @@ namespace MachineRealtime
             if (rule == null || !rule.enabled) return;
             if (!RuleSet.HasCycleHandler(item)) return;
 
-            if (ManualPause)
-            {
-                MachineState.SetPaused(item, PauseReason.Manual);
-                return;
-            }
-            if (IsMachinePaused(item))
+            if (MachineState.IsManualPaused(item))
             {
                 MachineState.SetPaused(item, PauseReason.Manual);
                 return;

@@ -28,6 +28,7 @@ namespace MachineRealtime
         public const string Paused = "MR_PAUSED";              // bool：当前是否因断电/缺电暂停
         public const string Idle = "MR_IDLE";                  // bool：非进度型机器"没有料在干活"（等待原料）
         public const string PauseReason = "MR_PAUSE_REASON";   // string：暂停原因
+        public const string ManualPaused = "MR_MANUAL_PAUSED"; // bool：玩家在机器窗口里手动暂停（随存档保存）
         public const string LastDay = "MR_LAST_DAY";           // int：最近一次成功的游戏日（去重）
     }
 

@@ -51,6 +51,26 @@ namespace MachineRealtime
             catch (Exception) { }
         }
 
+        /// <summary>玩家是否在机器窗口里手动暂停了这台机器（标签随存档保存，跟机器走）。</summary>
+        public static bool IsManualPaused(GameItem item)
+        {
+            try
+            {
+                return item != null && item.IsTag(Tags.ManualPaused) && item.GetTagReadonly(Tags.ManualPaused).GetBool();
+            }
+            catch (Exception) { return false; }
+        }
+
+        public static void SetManualPaused(GameItem item, bool paused)
+        {
+            try
+            {
+                if (item == null) return;
+                item.ModifyTag(Tags.ManualPaused, t => { t.Enable(); t.SetBool(paused); }, true);
+            }
+            catch (Exception) { }
+        }
+
         public static void SetPaused(GameItem item, PauseReason reason)
         {
             try

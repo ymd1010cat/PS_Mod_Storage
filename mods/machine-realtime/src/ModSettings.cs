@@ -13,9 +13,6 @@ namespace MachineRealtime
         public ConfigEntry<int> SecondsPerCycle;
         public ConfigEntry<bool> EngineEnabled;
         public ConfigEntry<bool> TestModeDisableCustomers;
-        public ConfigEntry<bool> HotkeysEnabled;
-        public ConfigEntry<string> PauseKey;
-        public ConfigEntry<string> SpeedKeys;
         public ConfigEntry<bool> MachinePauseButton;
 
         private bool _applied;
@@ -46,17 +43,6 @@ namespace MachineRealtime
                 s.TestModeDisableCustomers = cfg.Define("test_disable_customers", false, ModInfo.DisplayName,
                     () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_test_customers", new object[0]),
                     () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_test_customers_tip", new object[0]), false);
-                s.HotkeysEnabled = cfg.Define("hotkeys_enabled", true, ModInfo.DisplayName,
-                    () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_hotkeys", new object[0]),
-                    () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_hotkeys_tip", new object[0]), false);
-                s.PauseKey = cfg.Define("pause_key", "Space", ModInfo.DisplayName,
-                    () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_pausekey", new object[0]),
-                    new[] { "Space", "F6", "F7", "F10", "None" },
-                    () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_pausekey_tip", new object[0]), false);
-                s.SpeedKeys = cfg.Define("speed_keys", "MinusEquals", ModInfo.DisplayName,
-                    () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_speedkeys", new object[0]),
-                    new[] { "MinusEquals", "Brackets", "None" },
-                    () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_speedkeys_tip", new object[0]), false);
                 s.MachinePauseButton = cfg.Define("machine_pause_button", true, ModInfo.DisplayName,
                     () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_pausebutton", new object[0]),
                     () => ModHelper.GetLocalized(ModInfo.Id, "rt_opt_pausebutton_tip", new object[0]), false);
@@ -94,42 +80,9 @@ namespace MachineRealtime
             try { return TestModeDisableCustomers != null && TestModeDisableCustomers.Value; } catch { return false; }
         }
 
-        public bool GetHotkeysEnabled()
-        {
-            try { return HotkeysEnabled == null || HotkeysEnabled.Value; } catch { return true; }
-        }
-
         public bool GetMachinePauseButton()
         {
             try { return MachinePauseButton == null || MachinePauseButton.Value; } catch { return true; }
-        }
-
-        /// <summary>暂停热键（可配置，避免和别的 Mod/输入场景冲突）。</summary>
-        public KeyCode GetPauseKey()
-        {
-            string value = "Space";
-            try { if (PauseKey != null) value = PauseKey.Value; } catch (Exception) { }
-            return ParseKey(value);
-        }
-
-        /// <summary>调速键方案：MinusEquals = -/=；Brackets = [ ]；None = 关闭。</summary>
-        public string GetSpeedKeys()
-        {
-            try { return SpeedKeys == null ? "MinusEquals" : SpeedKeys.Value; } catch (Exception) { return "MinusEquals"; }
-        }
-
-        private static KeyCode ParseKey(string value)
-        {
-            if (string.IsNullOrEmpty(value)) return KeyCode.Space;
-            switch (value.Trim().ToLowerInvariant())
-            {
-                case "space": return KeyCode.Space;
-                case "f6": return KeyCode.F6;
-                case "f7": return KeyCode.F7;
-                case "f10": return KeyCode.F10;
-                case "none": return KeyCode.None;
-                default: return KeyCode.Space;
-            }
         }
 
         public int GetSecondsPerCycle()
