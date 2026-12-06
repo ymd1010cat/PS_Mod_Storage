@@ -27,3 +27,10 @@ mods/ps-devtools/
 
 # 王尔德水龙头升级树（独立模组工程，不随本仓库发布）
 mods/wilde-water-taps/
+
+# 独立模组工程（自用/另行发布，不随本仓库）
+mods/commissary-mixed-pay/
+docs/workshop-commissary/
+scripts/build_commissary_mod.ps1
+scripts/package_commissary_mod.ps1
+scripts/make_commissary_cover.py
