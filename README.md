@@ -40,7 +40,7 @@ python scripts/tools/fetch_dotnet_sdk.py
 |---|---|---|
 | machine-realtime | `pwsh -NoProfile -File scripts/build_mod.ps1 -GameDir "<游戏目录>"` | `MachineRealtime.dll` → `<游戏目录>\Mods\machine_realtime\`（脚本自动部署） |
 | wilde-water-taps | `"<仓库根>\scripts\tools\dotnet\dotnet.exe" build mods\wilde-water-taps\WildeWaterTaps.csproj -c Release -p:GameDir="<游戏目录>"` | `WildeWaterTaps.dll` + `manifest.xml` + `config.json` + `Localization\` → `<游戏目录>\Mods\wilde_water_taps\`（csproj 自带 Install target） |
-| wilde-dossier-expansion | `"<仓库根>\scripts	ools\dotnet\dotnet.exe" build mods\wilde-dossier-expansion\WildeDossierExpansion.csproj -c Release -p:GameDir="<游戏目录>"` | `WildeDossierExpansion.dll` + `manifest.xml` + `config.json` + `Localization\` → `<游戏目录>\Mods\wilde_dossier_expansion\`（csproj 自带 Install target） |
+| wilde-dossier-expansion | `"<仓库根>\scripts\tools\dotnet\dotnet.exe" build mods\wilde-dossier-expansion\WildeDossierExpansion.csproj -c Release -p:GameDir="<游戏目录>"` | `WildeDossierExpansion.dll` + `manifest.xml` + `config.json` + `Localization\` → `<游戏目录>\Mods\wilde_dossier_expansion\`（csproj 自带 Install target） |
 | commissary-mixed-pay | `pwsh -NoProfile -File scripts/build_commissary_mod.ps1 -GameDir "<游戏目录>"` | `CommissaryMixedPay.dll` → `<游戏目录>\Mods\commissary_mixed_pay\`；工坊打包用 `scripts/package_commissary_mod.ps1` |
 | ps-devtools | `"<仓库根>\scripts\tools\dotnet\dotnet.exe" build mods\ps-devtools\PSDevTools.csproj -c Release -p:GameDir="<游戏目录>"` | 手动把 `PSDevTools.dll` + `manifest.xml` + `README.md` 放入 `<游戏目录>\Mods\ps_devtools\` |
 
