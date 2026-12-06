@@ -24,3 +24,6 @@ dist/
 
 # 个人自用调试 Mod（不发布）
 mods/ps-devtools/
+
+# 王尔德水龙头升级树（独立模组工程，不随本仓库发布）
+mods/wilde-water-taps/
