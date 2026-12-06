@@ -3,5 +3,9 @@
   "ghost_cost": 400,
   "basic_cost": 600,
   "high_cost": 1500,
-  "pure_cost": 4000
+  "pure_cost": 4000,
+  "ghost_icon": "RUSTWATER_TAP",
+  "basic_icon": "RUSTWATER_TAP",
+  "high_icon": "RUSTWATER_TAP",
+  "pure_icon": "RUSTWATER_TAP"
 }

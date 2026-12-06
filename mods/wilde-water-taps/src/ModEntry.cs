@@ -87,6 +87,7 @@ namespace WildeWaterTaps
                 {
                     _registered = true;
                     Log.Log(ModInfo.LogPrefix + "upgrades registered (" + ok + " entries)");
+                    InstallIconDumpDebugCommand();
                 }
                 else
                 {
@@ -116,6 +117,42 @@ namespace WildeWaterTaps
             }
         }
 
+        private bool _iconDumpInstalled;
+
+        /// <summary>F9 调试按钮：把 WildNetworkFrame.icons 内置图标名全部打到日志，便于选用内置图标。</summary>
+        private void InstallIconDumpDebugCommand()
+        {
+            if (_iconDumpInstalled) return;
+            _iconDumpInstalled = true;
+            try
+            {
+                ModHelper.AddDebugFunction(ModInfo.Id, ModHelper.DEBUG_CATEGORY_MODDING,
+                    "wilde-water-taps: dump network icon names", DumpNetworkIcons, false);
+            }
+            catch (Exception) { }
+        }
+
+        internal void DumpNetworkIcons()
+        {
+            try
+            {
+                var frameField = AccessTools.Field(typeof(WildNetworkUI), "frame");
+                var frame = frameField?.GetValue(null);
+                if (frame == null) { Log.Warning(ModInfo.LogPrefix + "icon dump: WildNetworkUI.frame is null"); return; }
+
+                var iconsField = AccessTools.Field(typeof(WildNetworkFrame), "icons");
+                var icons = iconsField?.GetValue(frame) as UnityEngine.Sprite[];
+                if (icons == null) { Log.Warning(ModInfo.LogPrefix + "icon dump: icons array is null"); return; }
+
+                Log.Log(ModInfo.LogPrefix + "icon dump: " + icons.Length + " built-in icons: "
+                        + string.Join(", ", Array.ConvertAll(icons, s => s == null ? "<null>" : s.name)));
+            }
+            catch (Exception e)
+            {
+                Log.Warning(ModInfo.LogPrefix + "icon dump failed: " + e.Message);
+            }
+        }
+
         private void InstallPatch()
         {
             try
@@ -140,7 +177,8 @@ namespace WildeWaterTaps
                 ModInfo.GhostTitleKey,
                 ModInfo.GhostDescKey,
                 new[] { ModInfo.VanillaRustWaterId },
-                "")) ok++;
+                "",
+                Config.GhostIcon)) ok++;
 
             // 基础水：恒注册，放在常规 tab，前置改为幽灵水。
             if (Register(
@@ -149,7 +187,8 @@ namespace WildeWaterTaps
                 ModInfo.BasicTitleKey,
                 ModInfo.BasicDescKey,
                 new[] { ModInfo.GhostId },
-                "")) ok++;
+                "",
+                Config.BasicIcon)) ok++;
 
             if (!Config.EnablePremiumWater) return ok;
 
@@ -160,7 +199,8 @@ namespace WildeWaterTaps
                 ModInfo.HighTitleKey,
                 ModInfo.HighDescKey,
                 new[] { ModInfo.BasicId },
-                "Advanced")) ok++;
+                "Advanced",
+                Config.HighIcon)) ok++;
 
             if (Register(
                 ModInfo.PureId,
@@ -168,11 +208,12 @@ namespace WildeWaterTaps
                 ModInfo.PureTitleKey,
                 ModInfo.PureDescKey,
                 new[] { ModInfo.HighId },
-                "Advanced")) ok++;
+                "Advanced",
+                Config.PureIcon)) ok++;
             return ok;
         }
 
-        private bool Register(string id, int cost, string titleKey, string descKey, string[] prerequisites, string tab)
+        private bool Register(string id, int cost, string titleKey, string descKey, string[] prerequisites, string tab, string iconKey)
         {
             try
             {
@@ -185,7 +226,7 @@ namespace WildeWaterTaps
                     () => Localized(descKey, ""),
                     () => OnUpgradeUnlocked(id),
                     tab,
-                    null,                                      // iconKey：交给 ResolveIcon 多级回退
+                    string.IsNullOrEmpty(iconKey) ? null : iconKey,   // iconKey：内置 sprite 名，交给 ResolveIcon 多级回退
                     prerequisites,
                     0,                                         // cooldownDays
                     null,
