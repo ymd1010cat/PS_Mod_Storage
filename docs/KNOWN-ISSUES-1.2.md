@@ -2,28 +2,23 @@
 
 > 状态：**1.2.0 暂停发布**，工坊/Release 保持 1.1.0。以下是 1.2 开发过程中登记的问题与修复方向，
 > 恢复开发时按此清单处理。
+>
+> 2026-12-06 更新：**P1、P2 已修复**（见下），待 clean 环境回归测试。
 
-## P1：机器窗口「暂停实时推进」按钮会覆盖界面控件
+## P1：机器窗口「暂停实时推进」按钮会覆盖界面控件 —— ✅ 已修复
 
-- **现象**：打开机器窗口后，注入的按钮/布局覆盖原有控件，导致只能用 ESC 关闭窗口。
-- **根因（推测）**：`CustomUIManager.BuildInto(window.rectTransform, ...)` 直接把新面板铺在窗口的
-  RectTransform 上，未参与原 PixelWindow 的布局/层级，因此盖住关闭按钮等控件。
-- **临时规避**：ModConfig 关闭「在机器窗口显示『暂停实时推进』按钮」
-  （`machine_pause_button = false`，**1.2 起已改为默认 false**）。
-- **修复方向**：
-  1. 改为把控件挂到窗口的 header/`headerButtons` 区域（PixelWindow 有 `headerButtons` 列表），
-     使用原版 HeaderButton 样式，而不是整块 BuildInto；
-  2. 或改为"在机器 tooltip 里显示暂停状态 + 用调试面板/热键切换"的轻量方案；
-  3. 若保留 BuildInto：必须设置固定小尺寸 + 锚点/偏移（不参与布局），并验证不遮挡原控件；
-  4. 修复前该功能保持默认关闭。
+- **原实现**：`CustomUIManager.BuildInto(window.rectTransform, ...)` 把面板铺在窗口 RectTransform 上，
+  不参与原窗口布局 → 盖住关闭按钮等控件。
+- **修复**：改用原版 **`PixelWindow.AddHeaderButton(new MachineryButton(...))`**，按钮由游戏标题栏自己布局，
+  不遮挡任何控件；按钮文字在「暂停 / 恢复」间切换，带 tooltip 描述。
+- 仍保留 ModConfig 开关「在机器窗口显示『暂停实时推进』按钮」（1.2 起默认开启，可关）。
 
-## P2：快捷键不可配置（兼容性风险）
+## P2：快捷键不可配置 —— ✅ 已修复
 
-- **现象**：空格 / `-` / `=` 为写死按键，可能与其它 Mod 或输入场景冲突。
-- **决定**：**暂不修复**（当前预算/优先级限制）。
-- **临时规避**：ModConfig 关闭「启用快捷键」（`hotkeys_enabled = false`）。
-- **修复方向**：增加 ModConfig 按键绑定（或至少允许改键位/关闭），参考游戏 `KeyBindHelper` 的按键配置方式；
-  也可只保留"空格暂停"并支持改键。
+- 新增 ModConfig：
+  - **暂停快捷键** `pause_key`：Space / F6 / F7 / F10 / None（默认 Space）；
+  - **调速按键方案** `speed_keys`：MinusEquals（- / =）/ Brackets（[ / ]）/ None（默认 MinusEquals）。
+- 仍保留「启用快捷键」总开关；打字/拖动物品时自动忽略。
 
 ## 其它待验证项（1.2 未充分测试）
 
@@ -41,4 +36,4 @@
 
 ## 发布门槛
 
-- 1.2 至少需完成：P1 修复或保持功能关闭 + 一轮 clean 环境测试（含长挂机/读档/拖拽）+ 工坊描述已知问题更新。
+- 1.2 至少需完成：✅ P1/P2 已修复 + 一轮 clean 环境测试（含长挂机/读档/拖拽/机器窗口按钮）+ 工坊描述已知问题更新。

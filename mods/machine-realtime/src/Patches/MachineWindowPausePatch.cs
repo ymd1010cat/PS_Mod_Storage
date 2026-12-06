@@ -6,13 +6,20 @@ using UnityEngine;
 namespace MachineRealtime
 {
     /// <summary>
-    /// 在机器窗口里注入"暂停实时"按钮（1.2 起）。
-    /// 识别方式：PixelWindow 由机器创建时带 machineryHeader，且 parentItems 里是带 machinery 标签的机器。
-    /// 全程 try/catch：注入失败只会少一个按钮，绝不影响游戏窗口。
+    /// 在机器窗口的**标题栏**注入「暂停/恢复实时」按钮（1.2.1 修复版）。
+    /// 之前用 CustomUI BuildInto 会盖住原窗口控件；现在改用原版 PixelWindow.AddHeaderButton(MachineryButton)，
+    /// 由游戏自己的标题栏布局管理，不遮挡关闭按钮等控件。
+    /// 全程 try/catch：注入失败只会少一个按钮。
     /// </summary>
     internal static class MachineWindowPausePatch
     {
-        private static readonly HashSet<int> Injected = new HashSet<int>();
+        private sealed class State
+        {
+            public GameItem Machine;
+            public MachineryButton Button;
+        }
+
+        private static readonly Dictionary<int, State> Injected = new Dictionary<int, State>();
         private static bool _installed;
         private static readonly System.Reflection.FieldInfo MachineryHeaderField =
             AccessTools.Field(typeof(PixelWindow), "machineryHeader");
@@ -25,19 +32,13 @@ namespace MachineRealtime
             {
                 var showNoArgs = AccessTools.Method(typeof(PixelWindow), "Show", Type.EmptyTypes);
                 if (showNoArgs != null)
-                {
                     harmony.Patch(showNoArgs, null, new HarmonyMethod(typeof(MachineWindowPausePatch), nameof(Postfix)));
-                }
                 var show1 = AccessTools.Method(typeof(PixelWindow), "Show", new[] { typeof(Vector2), typeof(bool) });
                 if (show1 != null)
-                {
                     harmony.Patch(show1, null, new HarmonyMethod(typeof(MachineWindowPausePatch), nameof(Postfix)));
-                }
                 var show3 = AccessTools.Method(typeof(PixelWindow), "Show", new[] { typeof(Vector2), typeof(Vector2), typeof(bool) });
                 if (show3 != null)
-                {
                     harmony.Patch(show3, null, new HarmonyMethod(typeof(MachineWindowPausePatch), nameof(Postfix)));
-                }
             }
             catch (Exception) { }
         }
@@ -50,11 +51,10 @@ namespace MachineRealtime
         private static void Inject(PixelWindow window)
         {
             if (window == null) return;
+            if (MachineryHeaderField == null) return;
             try
             {
-                if (MachineryHeaderField == null) return;
-                object header = MachineryHeaderField.GetValue(window);
-                if (header == null) return;   // 不是机器窗口
+                if (MachineryHeaderField.GetValue(window) == null) return;   // 不是机器窗口
             }
             catch (Exception) { return; }
 
@@ -80,26 +80,35 @@ namespace MachineRealtime
 
             int id = 0;
             try { id = window.rectTransform != null ? window.rectTransform.GetInstanceID() : window.GetHashCode(); } catch (Exception) { }
-            if (id == 0 || Injected.Contains(id)) return;
+            if (id == 0 || Injected.ContainsKey(id)) return;
 
             try
             {
-                CustomUIBuilder builder = CustomUIManager.Instance.BuildInto(window.rectTransform, false, "mr_win_" + id);
-                if (builder == null) return;
                 bool paused = mod.Engine.IsMachinePaused(machine);
-                string label = ModHelper.GetLocalized(ModInfo.Id, "rt_btn_pause", new object[0]);
+                string label = paused
+                    ? ModHelper.GetLocalized(ModInfo.Id, "rt_btn_resume_short", new object[0])
+                    : ModHelper.GetLocalized(ModInfo.Id, "rt_btn_pause_short", new object[0]);
                 string tip = ModHelper.GetLocalized(ModInfo.Id, "rt_btn_pause_tip", new object[0]);
-                builder.AddToggle(label + (paused ? "（已暂停）" : ""), paused, v =>
+
+                MachineryButton button = new MachineryButton(label, null, 64, 22);
+                button.SetDescription(tip);
+                button.SetCallback(() =>
                 {
                     try
                     {
-                        mod.Engine.SetMachinePaused(machine, v);
-                        mod.Log?.Log(ModInfo.LogPrefix + "machine pause " + (v ? "ON" : "OFF")
-                                     + " via window button: " + (machine.identifier ?? "?"));
+                        bool nowPaused = !mod.Engine.IsMachinePaused(machine);
+                        mod.Engine.SetMachinePaused(machine, nowPaused);
+                        button.SetText(nowPaused
+                            ? ModHelper.GetLocalized(ModInfo.Id, "rt_btn_resume_short", new object[0])
+                            : ModHelper.GetLocalized(ModInfo.Id, "rt_btn_pause_short", new object[0]));
+                        mod.Log?.Log(ModInfo.LogPrefix + "machine pause " + (nowPaused ? "ON" : "OFF")
+                                     + " via header button: " + (machine.identifier ?? "?"));
                     }
                     catch (Exception) { }
-                }, "mr_pause_" + id);
-                Injected.Add(id);
+                });
+
+                window.AddHeaderButton(button);
+                Injected[id] = new State { Machine = machine, Button = button };
             }
             catch (Exception) { }
         }

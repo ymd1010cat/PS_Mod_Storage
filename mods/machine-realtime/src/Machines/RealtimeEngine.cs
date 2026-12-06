@@ -104,7 +104,7 @@ namespace MachineRealtime
             Tick(dt);
         }
 
-        /// <summary>快捷键：空格 = 暂停/恢复实时推进；- / = 调整一圈秒数（±30s）。打字或拖动物品时忽略。</summary>
+        /// <summary>快捷键（键位可在 ModConfig 配置）：暂停/恢复 + 调整一圈秒数。打字或拖动物品时忽略。</summary>
         private void HandleHotkeys()
         {
             if (Settings == null || !Enabled) return;
@@ -114,11 +114,21 @@ namespace MachineRealtime
             if (UIDragHandler.isDraggingAnyUI) return;
             if (ItemMouseDragHandler.current != null && ItemMouseDragHandler.current.IsDraggingItem) return;
 
-            if (Input.GetKeyDown(KeyCode.Space))
+            KeyCode pauseKey = Settings.GetPauseKey();
+            if (pauseKey != KeyCode.None && Input.GetKeyDown(pauseKey))
             {
                 ManualPause = !ManualPause;
                 _log?.Log(ModInfo.LogPrefix + "manual pause = " + ManualPause
                           + (ManualPause ? " (realtime processing paused)" : " (realtime processing resumed)"));
+            }
+
+            string scheme = Settings.GetSpeedKeys();
+            if (scheme == "None") return;
+            if (scheme == "Brackets")
+            {
+                if (Input.GetKeyDown(KeyCode.LeftBracket)) AdjustSeconds(-30);
+                else if (Input.GetKeyDown(KeyCode.RightBracket)) AdjustSeconds(+30);
+                return;
             }
 
             if (Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus))
