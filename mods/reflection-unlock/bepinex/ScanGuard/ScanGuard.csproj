@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- 用 netstandard2.1：本机离线 NuGet 缓存里没有 NETStandard.Library 2.0.3，而 netstandard2.1 的
+         参考程序集随 SDK 自带；游戏自带的 Mono + netstandard.dll 2.1 能直接跑（仓库里其它模组同样如此）。 -->
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>ScanGuard</AssemblyName>
+    <RootNamespace>ScanGuard</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Version>1.1.0</Version>
+
+    <!-- 游戏目录：-p:GameDir="..." 或环境变量 PS_GAME_DIR（只需要它的 Managed 目录来编译） -->
+    <GameDir Condition="'$(GameDir)' == ''">$(PS_GAME_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">D:\SteamLibrary\steamapps\common\Probably Stolen</GameDir>
+    <ManagedDir>$(GameDir)\Probably Stolen_Data\Managed</ManagedDir>
+
+    <!-- BepInEx 5.4 core：默认用仓库里 staging 的 scripts/tools/bepinex，可用 -p:BepInExCore=... 覆盖 -->
+    <BepInExCore Condition="'$(BepInExCore)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\scripts\tools\bepinex\BepInEx\core</BepInExCore>
+
+    <PluginInstallDir>$(GameDir)\BepInEx\plugins\ScanGuard</PluginInstallDir>
+    <SkipInstall Condition="'$(SkipInstall)' == ''">true</SkipInstall>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx">
+      <HintPath>$(BepInExCore)\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(BepInExCore)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- BaseUnityPlugin 需要一个 Unity 类型；UnityEngine.dll 是 type-forward 门面，
+         MonoBehaviour 实际在 CoreModule 里，但 BepInEx.dll 是按门面引用的，两个都要给 -->
+    <Reference Include="UnityEngine">
+      <HintPath>$(ManagedDir)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckRefs" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(BepInExCore)\BepInEx.dll')"
+           Text="找不到 BepInEx core：$(BepInExCore)。先跑 scripts/install_bepinex_scanguard.ps1（会把 BepInEx 解压到 scripts/tools/bepinex/），或传 -p:BepInExCore=&quot;&lt;游戏目录&gt;\BepInEx\core&quot;。" />
+    <Error Condition="!Exists('$(ManagedDir)\UnityEngine.CoreModule.dll')"
+           Text="找不到 UnityEngine.CoreModule.dll：$(ManagedDir)。用 -p:GameDir=&quot;&lt;游戏目录&gt;&quot; 指定。" />
+  </Target>
+
+  <Target Name="InstallPlugin" AfterTargets="Build" Condition="'$(SkipInstall)' != 'true'">
+    <MakeDir Directories="$(PluginInstallDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginInstallDir)" />
+    <Message Importance="high" Text="ScanGuard.dll -> $(PluginInstallDir)" />
+  </Target>
+
+</Project>

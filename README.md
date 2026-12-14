@@ -14,6 +14,10 @@
 | [`mods/wilde-dossier-expansion/`](mods/wilde-dossier-expansion/) | 王尔德档案箱扩容：在原版 `DOSSIER_UPGRADE`（17×10）之上再加三档档案箱（dossier）容量——扩容 I（20×12，常规 tab，800）→ 扩容 II（24×14，高级 tab，2000）→ 扩容 III（28×16，高级 tab，5000）。复用 `GameGridInventory.SetShape` 只扩建不转移物品，并拦截原版读档时把档案箱重置回 17×10 的缩容逻辑；`config.json` 可一键关闭。该目录自带 `README.md`。 |
 | [`mods/commissary-mixed-pay/`](mods/commissary-mixed-pay/) | 配给站混合支付（Commissary Mixed Pay）：让 配给站 支持现金/信用点混合结算，含交易记录、通知与本地化；工坊资料见 [`docs/workshop-commissary/`](docs/workshop-commissary/)。该目录自带 `README.md` 与 `CHANGELOG.md`。 |
 | [`mods/ps-devtools/`](mods/ps-devtools/) | 自用开发调试命令桥：文件命令（`return_to_store` / `skip_night` / `status`）+ F7 强制回店 + F9 调试按钮；不对外发布。该目录自带 `README.md`。 |
+| [`mods/tavern-video-guard/`](mods/tavern-video-guard/) | 酒馆视频守门（TavernVideoGuard）：BepInEx 5 插件。给 `ModHelper.ModFileExists` 挂后缀，让 `sansm.xiaoman.visitor`（深空小满）的酒馆 `ambient.mp4` 走模组自己的「文件不存在」分支，从而完全不创建 `VideoPlayer`、不拉起 Media Foundation——规避 0.46D 实测到的原生崩溃（`ntdll` `0xC0000005`，dump 显示崩溃前刚加载完整套 MF 视频栈）。不改任何游戏/模组文件，配置里删一行即恢复。该目录自带 `README.md`。 |
+| [`mods/overlay-unhook/`](mods/overlay-unhook/) | 覆盖层摘钩（OverlayUnhook）：BepInEx 5 插件。0.46D 两次原生崩溃（`ntdll` `0xC0000005`）的 dump 展开后调用栈为 mono → `gameoverlayrenderer64.dll`（4 帧）→ `KERNELBASE!LoadLibraryExW` → ntdll 加载器，覆盖层跳板破坏了 16 字节栈对齐。插件周期性比对并还原 `kernelbase!LoadLibraryExW` 的原始字节，让覆盖层挂在加载器上的 hook 失效。该目录自带 `README.md`。 |
+| [`mods/mod-pinner/`](mods/mod-pinner/) | 模组钉死 + 框架条目注入（ModPinner）：BepInEx 5 插件。把指定模组 ID 钉死在启用集合里（`get_EnabledMods`/`LoadModOrder`/`SetModEnabled`/`DisableSilently`/`CheckEnable` 五处），并在 `ModLoader.Start` 之后往 `ModLoader.Mods` **运行时注入** BepInEx / HarmonyX / ScanGuard 这类框架条目（不创建占位模组文件夹），注入项同样无法关闭。该目录自带 `README.md`。 |
+| [`mods/reflection-unlock/`](mods/reflection-unlock/) | 反射解锁（Reflection Unlock）：0.46D 起扫描器把 `reflection-external`（模组通过反射访问系统/引擎内部实现）改成一律硬拒。主方案是 BepInEx 5 插件 `ScanGuard`（`bepinex/ScanGuard/`）——运行时中和扫描器的共用判定门，不改游戏文件，靠字符串常量定位因此不受方法改名影响；`tools/HarmonyShim/` 修掉装 BepInEx 后「自带 Harmony 2.9 抢占游戏自带 Harmony 2.4.2」导致的模组 `MissingMethodException`；退路是离线 IL 补丁工具（改 `Assembly-CSharp.dll`，自动备份/校验/回滚）；另附游戏内 `reflection_unlock` 探针模组与可复用的 `ReflectionBridge`。该目录自带 `README.md`（含完整判定链逆向记录与 0.46D 实测结果）与 `CHANGELOG.md`。 |
 
 ## 约定
 
@@ -43,6 +47,10 @@ python scripts/tools/fetch_dotnet_sdk.py
 | wilde-dossier-expansion | `"<仓库根>\scripts\tools\dotnet\dotnet.exe" build mods\wilde-dossier-expansion\WildeDossierExpansion.csproj -c Release -p:GameDir="<游戏目录>"` | `WildeDossierExpansion.dll` + `manifest.xml` + `config.json` + `Localization\` → `<游戏目录>\Mods\wilde_dossier_expansion\`（csproj 自带 Install target） |
 | commissary-mixed-pay | `pwsh -NoProfile -File scripts/build_commissary_mod.ps1 -GameDir "<游戏目录>"` | `CommissaryMixedPay.dll` → `<游戏目录>\Mods\commissary_mixed_pay\`；工坊打包用 `scripts/package_commissary_mod.ps1` |
 | ps-devtools | `"<仓库根>\scripts\tools\dotnet\dotnet.exe" build mods\ps-devtools\PSDevTools.csproj -c Release -p:GameDir="<游戏目录>"` | 手动把 `PSDevTools.dll` + `manifest.xml` + `README.md` 放入 `<游戏目录>\Mods\ps_devtools\` |
+| reflection-unlock | 插件：`pwsh -NoProfile -File scripts\install_bepinex_scanguard.ps1 -GameDir "<游戏目录>"`（下载 BepInEx + 编译安装 `ScanGuard.dll` + HarmonyShim 修复）；探针模组：`"<仓库根>\scripts\tools\dotnet\dotnet.exe" build mods\reflection-unlock\ReflectionUnlock.csproj -c Release -p:GameDir="<游戏目录>"`；补丁工具：`mods\reflection-unlock\tools\ReflectionUnlock.Patcher\` | `ScanGuard.dll` → `<游戏目录>\BepInEx\plugins\ScanGuard\`（BepInEx 运行时同时落到游戏根）；`ReflectionUnlock.dll` → `<游戏目录>\Mods\reflection_unlock\`；补丁工具手动运行 `ReflectionUnlock.Patcher.dll --game-dir "<游戏目录>" --mode reflection` |
+| tavern-video-guard | `"<仓库根>\scripts\tools\dotnet\dotnet.exe" build mods\tavern-video-guard\TavernVideoGuard.csproj -c Release -p:GameDir="<游戏目录>"` | `TavernVideoGuard.dll` → `<游戏目录>\BepInEx\plugins\TavernVideoGuard\`（需先装 BepInEx） |
+| overlay-unhook | `"<仓库根>\scripts\tools\dotnet\dotnet.exe" build mods\overlay-unhook\OverlayUnhook.csproj -c Release -p:GameDir="<游戏目录>"` | `OverlayUnhook.dll` → `<游戏目录>\BepInEx\plugins\OverlayUnhook\`（需先装 BepInEx） |
+| mod-pinner | `"<仓库根>\scripts\tools\dotnet\dotnet.exe" build mods\mod-pinner\ModPinner.csproj -c Release -p:GameDir="<游戏目录>"` | `ModPinner.dll` → `<游戏目录>\BepInEx\plugins\ModPinner\` |
 
 - 游戏运行时 DLL 被占用无法覆盖：先退出游戏，或用 `scripts/deploy_when_closed.ps1` 等在游戏关闭后自动部署。
 - 各构建脚本会自动使用仓库内的 vendored .NET SDK 与离线 NuGet 配置。

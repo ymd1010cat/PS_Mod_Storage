@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>HarmonyShim</AssemblyName>
+    <RootNamespace>HarmonyShim</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GameDir Condition="'$(GameDir)' == ''">$(PS_GAME_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">D:\SteamLibrary\steamapps\common\Probably Stolen</GameDir>
+    <DseCecilPath>$(GameDir)\Probably Stolen_Data\Managed\DseCecil.dll</DseCecilPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="DseCecil">
+      <HintPath>$(DseCecilPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckDseCecil" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(DseCecilPath)')"
+           Text="找不到 DseCecil.dll：$(DseCecilPath)。用 -p:GameDir=&quot;&lt;游戏目录&gt;&quot; 指定。" />
+  </Target>
+
+</Project>

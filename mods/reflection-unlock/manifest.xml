@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>reflection_unlock</ID>
+  <Name>反射解锁 | Reflection Unlock</Name>
+  <Author>ymd1010cat</Author>
+  <ModVersion>0.1.0</ModVersion>
+  <Description>配合 tools/ReflectionUnlock.Patcher 使用：验证「模组通过反射访问系统/引擎内部实现」的能力是否已恢复，并给其它本地模组提供一份不依赖被屏蔽 API 的反射访问层（ReflectionBridge）。不修改任何游戏逻辑，不参与玩法。</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies>
+    <Assembly>ReflectionUnlock.dll</Assembly>
+  </Assemblies>
+  <Capabilities>
+    <Capability>files</Capability>
+  </Capabilities>
+</Manifest>

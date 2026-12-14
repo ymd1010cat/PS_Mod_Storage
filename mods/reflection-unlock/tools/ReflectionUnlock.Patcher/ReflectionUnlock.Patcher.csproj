@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>ReflectionUnlock.Patcher</AssemblyName>
+    <RootNamespace>ReflectionUnlock.Patcher</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- 游戏目录：-p:GameDir="<游戏目录>" 或环境变量 PS_GAME_DIR；只在编译期用来定位 DseCecil.dll -->
+    <GameDir Condition="'$(GameDir)' == ''">$(PS_GAME_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">D:\SteamLibrary\steamapps\common\Probably Stolen</GameDir>
+    <DseCecilPath>$(GameDir)\Probably Stolen_Data\Managed\DseCecil.dll</DseCecilPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 复用游戏自带的 Cecil 分支（DseCecil），无需联网拉 NuGet 包 -->
+    <Reference Include="DseCecil">
+      <HintPath>$(DseCecilPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckDseCecil" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(DseCecilPath)')"
+           Text="找不到 DseCecil.dll：$(DseCecilPath)。请用 -p:GameDir=&quot;&lt;游戏目录&gt;&quot; 指定游戏目录。" />
+  </Target>
+
+</Project>

@@ -5,6 +5,7 @@ mods/**/obj/
 
 # 本地 vendored .NET SDK / 工具链状态（不随仓库分发）
 scripts/tools/dotnet/
+scripts/tools/bepinex/
 scripts/tools/*.zip
 .dotnet-home/
 .nuget-packages/

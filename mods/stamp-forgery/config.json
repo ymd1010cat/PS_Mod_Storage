@@ -1,0 +1,7 @@
+{
+  "enable": true,
+  "discovery_chance_percent": 25,
+  "reputation_loss": 10,
+  "fallback_faction": "FACTION_LOWER_LEVEL",
+  "crime_id": "FRAUD"
+}

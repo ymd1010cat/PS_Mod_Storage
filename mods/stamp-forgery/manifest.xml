@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>stamp_forgery</ID>
+  <Name>假券改标 | Counterfeit Stamp Relabel</Name>
+  <Author>ymd1010cat</Author>
+  <ModVersion>0.1.0</ModVersion>
+  <Description>允许用标签打印机（labeler）对假食品券改标成“看起来是真券”的样子，再按真券价格卖出。卖出假券必定增加犯罪金额（FRAUD）；部分顾客会识破，识破时降低对应势力声望。改标必须经过标签打印机（用标签机对假券使用），不会自动生效；改标后的券只能卖、不能兑换。</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies>
+    <Assembly>StampForgery.dll</Assembly>
+  </Assemblies>
+  <Capabilities />
+</Manifest>
